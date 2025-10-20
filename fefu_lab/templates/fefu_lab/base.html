@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FEFU Lab - {% block title %}{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'fefu_lab/css/style.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <i class="fas fa-graduation-cap"></i> FEFU Lab
+            </a>
+            <div class="nav-menu">
+                <a href="/" class="nav-link">
+                    <i class="fas fa-home"></i> Главная
+                </a>
+                <a href="/about/" class="nav-link">
+                    <i class="fas fa-info-circle"></i> О нас
+                </a>
+                <a href="/feedback/" class="nav-link">
+                    <i class="fas fa-comments"></i> Обратная связь
+                </a>
+                <a href="/register/" class="nav-link">
+                    <i class="fas fa-user-plus"></i> Регистрация
+                </a>
+                <a href="/login/" class="nav-link">
+                    <i class="fas fa-sign-in-alt"></i> Вход
+                </a>
+                <a href="/student/1/" class="nav-link">
+                    <i class="fas fa-user"></i> Пример студента
+                </a>
+                <a href="/course/python-basics/" class="nav-link">
+                    <i class="fas fa-book"></i> Курс Python
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <h1 class="page-heading">{% block heading %}{% endblock %}</h1>
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 FEFU Lab. Проектик по вебу для Илюшечки</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{% extends "fefu_lab/base.html" %}
+
+{% block title %}Вход в систему{% endblock %}
+{% block heading %}Вход в систему{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="form-container">
+        <form method="post">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="error">
+                            {% for error in field.errors %}
+                                <div><i class="fas fa-exclamation-triangle"></i> {{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn">
+                <i class="fas fa-sign-in-alt"></i> Войти в систему
+            </button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 25px; color: #718096;">
+            Нет аккаунта? <a href="/register/" style="color: #667eea; text-decoration: none;">
+                <i class="fas fa-user-plus"></i> Зарегистрируйтесь
+            </a>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "fefu_lab/base.html" %}
+
+{% block title %}Главная страница{% endblock %}
+{% block heading %}Добро пожаловать в FEFU Lab!{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="text-align: center;">
+        <i class="fas fa-rocket" style="font-size: 4rem; color: #667eea; margin-bottom: 20px;"></i>
+        <h2 style="color: #4a5568; margin-bottom: 15px;">Это проектик по вебу для Илюшечки</h2>
+        <p style="color: #718096; font-size: 1.1rem; line-height: 1.6;">
+            Здесь вы можете узнать информацию о студентах, курсах, оставить обратную связь 
+            или зарегистрироваться в системе. Используйте навигационное меню для перехода 
+            между разделами.
+        </p>
+    </div>
+    
+    <div class="info-grid" style="margin-top: 40px;">
+        <div class="info-item">
+            <i class="fas fa-users" style="font-size: 2rem; margin-bottom: 15px;"></i>
+            <h3>Студенты</h3>
+            <p>Просмотр профилей студентов и их достижений</p>
+        </div>
+        
+        <div class="info-item">
+            <i class="fas fa-book" style="font-size: 2rem; margin-bottom: 15px;"></i>
+            <h3>Курсы</h3>
+            <p>Информация об учебных курсах и программах</p>
+        </div>
+        
+        <div class="info-item">
+            <i class="fas fa-comments" style="font-size: 2rem; margin-bottom: 15px;"></i>
+            <h3>Обратная связь</h3>
+            <p>Свяжитесь с нами для вопросов и предложений</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

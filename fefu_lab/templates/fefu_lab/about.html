@@ -1,0 +1,48 @@
+{% extends "fefu_lab/base.html" %}
+
+{% block title %}О нас{% endblock %}
+{% block heading %}О нашем проекте{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <i class="fas fa-heart" style="font-size: 3rem; color: #e53e3e; margin-bottom: 15px;"></i>
+        <h2 style="color: #4a5568;">Вообще не хочется делать этот проект, но зачетик хочется, поэтому ловите</h2>
+    </div>
+    
+    <div style="background: rgba(102, 126, 234, 0.1); padding: 25px; border-radius: 10px; border-left: 4px solid #667eea;">
+        <h3 style="color: #4a5568; margin-bottom: 15px;"><i class="fas fa-info-circle"></i> О проекте</h3>
+        <p style="color: #718096; line-height: 1.6;">
+            Этот учебный проект разработан в рамках изучения веб-технологий и фреймворка Django. 
+            Здесь реализованы основные концепции веб-разработки: маршрутизация, представления, 
+            формы, валидация данных и работа с шаблонами.
+        </p>
+    </div>
+    
+    <div style="margin-top: 30px;">
+        <h3 style="color: #4a5568; margin-bottom: 20px;"><i class="fas fa-check-circle"></i> Что реализовано</h3>
+        <ul style="color: #718096; list-style: none; padding-left: 0;">
+            <li style="margin-bottom: 10px; padding-left: 25px; position: relative;">
+                <i class="fas fa-check" style="color: #48bb78; position: absolute; left: 0;"></i>
+                Система маршрутизации с статическими и динамическими URL
+            </li>
+            <li style="margin-bottom: 10px; padding-left: 25px; position: relative;">
+                <i class="fas fa-check" style="color: #48bb78; position: absolute; left: 0;"></i>
+                Function-Based и Class-Based представления
+            </li>
+            <li style="margin-bottom: 10px; padding-left: 25px; position: relative;">
+                <i class="fas fa-check" style="color: #48bb78; position: absolute; left: 0;"></i>
+                Формы с server-side валидацией
+            </li>
+            <li style="margin-bottom: 10px; padding-left: 25px; position: relative;">
+                <i class="fas fa-check" style="color: #48bb78; position: absolute; left: 0;"></i>
+                Защита от CSRF-атак
+            </li>
+            <li style="margin-bottom: 10px; padding-left: 25px; position: relative;">
+                <i class="fas fa-check" style="color: #48bb78; position: absolute; left: 0;"></i>
+                Красивые HTML-шаблоны с иконками
+            </li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "fefu_lab/base.html" %}
+
+{% block title %}Страница не найдена{% endblock %}
+{% block heading %}404 - Страница не найдена{% endblock %}
+
+{% block content %}
+<div class="success-message">
+    <div style="font-size: 4rem; color: #e53e3e; margin-bottom: 20px;">
+        <i class="fas fa-exclamation-triangle"></i>
+    </div>
+    <h2 style="color: #e53e3e; margin-bottom: 20px;">Ошибка 404</h2>
+    <p style="color: #4a5568; font-size: 1.1rem; margin-bottom: 30px;">
+        Запрошенная страница не существует. Проверьте URL или вернитесь на главную страницу.
+    </p>
+    <a href="/" class="btn">
+        <i class="fas fa-home"></i> Вернуться на главную
+    </a>
+</div>
+{% endblock %}

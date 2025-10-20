@@ -1,0 +1,17 @@
+{% extends "fefu_lab/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ heading }}{% endblock %}
+
+{% block content %}
+<div class="success-message">
+    <div class="success-icon">
+        <i class="fas fa-check-circle"></i>
+    </div>
+    <h2 style="color: #48bb78; margin-bottom: 20px;">Успешно!</h2>
+    <p style="color: #4a5568; font-size: 1.1rem; margin-bottom: 30px;">{{ message }}</p>
+    <a href="/" class="btn">
+        <i class="fas fa-home"></i> Вернуться на главную
+    </a>
+</div>
+{% endblock %}

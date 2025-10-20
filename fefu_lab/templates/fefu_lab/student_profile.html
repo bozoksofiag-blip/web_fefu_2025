@@ -1,0 +1,46 @@
+{% extends "fefu_lab/base.html" %}
+
+{% block title %}Профиль студента {{ student_id }}{% endblock %}
+{% block heading %}Профиль студента{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="info-grid">
+        <div class="info-item">
+            <i class="fas fa-id-card"></i>
+            <strong>ID студента:</strong> {{ student_id }}
+        </div>
+        <div class="info-item">
+            <i class="fas fa-user"></i>
+            <strong>Информация:</strong> {{ student_info }}
+        </div>
+        <div class="info-item">
+            <i class="fas fa-graduation-cap"></i>
+            <strong>Факультет:</strong> {{ faculty }}
+        </div>
+        <div class="info-item">
+            <i class="fas fa-chart-line"></i>
+            <strong>Статус:</strong> {{ status }}
+        </div>
+        <div class="info-item">
+            <i class="fas fa-calendar-alt"></i>
+            <strong>Курс:</strong> {{ year }}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="color: #4a5568; margin-bottom: 20px;">
+        <i class="fas fa-users"></i> Другие студенты:
+    </h3>
+    <ul class="student-list">
+        {% for id, data in students_data.items %}
+        <li>
+            <a href="/student/{{ id }}/">
+                <i class="fas fa-user-graduate"></i> {{ data.info }} (ID: {{ id }})
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
