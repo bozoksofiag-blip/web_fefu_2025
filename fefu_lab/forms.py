@@ -1,12 +1,8 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from .models import Student
 import re
 
-# Существующие пользователи (вместо базы данных)
-EXISTING_USERS = {
-    'admin': 'admin@fefu.ru',
-    'user1': 'user1@mail.ru'
-}
 
 class FeedbackForm(forms.Form):
     """Форма обратной связи"""
@@ -60,8 +56,54 @@ class FeedbackForm(forms.Form):
             raise ValidationError("Сообщение должно содержать минимум 10 символов")
         return message.strip()
 
+class StudentRegistrationForm(forms.ModelForm):
+    """Форма регистрации студента с сохранением в БД"""
+    
+    password_confirm = forms.CharField(
+        label='Подтверждение пароля',
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Повторите пароль'
+        })
+    )
+    
+    class Meta:
+        model = Student
+        fields = ['first_name', 'last_name', 'email', 'birth_date', 'faculty']
+        widgets = {
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control'}),
+            'birth_date': forms.DateInput(attrs={
+                'class': 'form-control', 
+                'type': 'date',
+                'placeholder': 'гггг-мм-дд'
+            }),
+            'faculty': forms.Select(attrs={'class': 'form-control'}),
+        }
+        labels = {
+            'first_name': 'Имя',
+            'last_name': 'Фамилия',
+            'email': 'Email',
+            'birth_date': 'Дата рождения',
+            'faculty': 'Факультет',
+        }
+    
+    def clean_email(self):
+        """Проверка уникальности email"""
+        email = self.cleaned_data['email']
+        if Student.objects.filter(email=email).exists():
+            raise ValidationError("Студент с таким email уже зарегистрирован")
+        return email
+    
+    def clean(self):
+        """Базовая валидация"""
+        cleaned_data = super().clean()
+        # Дополнительные проверки можно добавить здесь
+        return cleaned_data
+
 class RegistrationForm(forms.Form):
-    """Форма регистрации пользователя"""
+    """Старая форма регистрации (оставляем для обратной совместимости)"""
     
     username = forms.CharField(
         max_length=50,
@@ -101,19 +143,14 @@ class RegistrationForm(forms.Form):
         username = self.cleaned_data['username']
         if len(username) < 3:
             raise ValidationError("Логин должен содержать минимум 3 символа")
-        
-        if username in EXISTING_USERS:
-            raise ValidationError("Пользователь с таким логином уже существует")
-        
         return username
     
     def clean_email(self):
         """Валидация email"""
         email = self.cleaned_data['email']
-        
-        if email in EXISTING_USERS.values():
+        # Теперь проверяем в БД
+        if Student.objects.filter(email=email).exists():
             raise ValidationError("Пользователь с таким email уже существует")
-        
         return email
     
     def clean_password(self):

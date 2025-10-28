@@ -1,0 +1,45 @@
+{% extends "fefu_lab/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ heading }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 style="color: #4a5568; margin-bottom: 20px;">
+        <i class="fas fa-book-open"></i> Доступные курсы ({{ courses.count }})
+    </h2>
+    
+    <div class="info-grid">
+        {% for course in courses %}
+        <div class="info-item">
+            <h3 style="color: #2d3748; margin-bottom: 10px;">{{ course.title }}</h3>
+            <p><strong>Преподаватель:</strong> 
+                {% if course.instructor %}
+                    {{ course.instructor.full_name }}
+                {% else %}
+                    Не назначен
+                {% endif %}
+            </p>
+            <p><strong>Продолжительность:</strong> {{ course.duration }} часов</p>
+            <p><strong>Уровень:</strong> {{ course.get_level_display }}</p>
+            <p><strong>Стоимость:</strong> 
+                {% if course.price > 0 %}
+                    {{ course.price }} руб.
+                {% else %}
+                    Бесплатно
+                {% endif %}
+            </p>
+            <p><strong>Студентов:</strong> {{ course.get_enrolled_students_count }}/{{ course.max_students }}</p>
+            
+            <a href="{% url 'course_detail' course.slug %}" class="btn" style="margin-top: 10px;">
+                <i class="fas fa-info-circle"></i> Подробнее
+            </a>
+        </div>
+        {% empty %}
+        <div class="info-item">
+            <p>Курсы не найдены</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

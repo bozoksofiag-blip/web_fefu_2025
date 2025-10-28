@@ -1,68 +1,26 @@
 from django.http import HttpResponse, Http404
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.views import View
-from .forms import FeedbackForm, RegistrationForm, LoginForm
+from django.db.models import Count, Q
+from .forms import FeedbackForm, RegistrationForm, LoginForm, StudentRegistrationForm
+from .models import Student, Course, Instructor, Enrollment
 from django.core.exceptions import ValidationError
-import re
-
-# Данные для студентов и курсов (вместо базы данных)
-STUDENTS_DATA = {
-    1: {
-        'info': 'Иван Петров',
-        'faculty': 'Кибербезопасность',
-        'status': 'Активный',
-        'year': 3
-    },
-    2: {
-        'info': 'Мария Сидорова', 
-        'faculty': 'Информатика',
-        'status': 'Активный',
-        'year': 2
-    },
-    3: {
-        'info': 'Алексей Козлов',
-        'faculty': 'Программная инженерия', 
-        'status': 'Выпускник',
-        'year': 5
-    }
-}
-
-COURSES_DATA = {
-    'python-basics': {
-        'name': 'Основы программирования на Python',
-        'duration': 36,
-        'description': 'Базовый курс по программированию на языке Python для начинающих.',
-        'instructor': 'Доцент Петров И.С.',
-        'level': 'Начальный'
-    },
-    'web-security': {
-        'name': 'Веб-безопасность',
-        'duration': 48,
-        'description': 'Курс по защите веб-приложений от современных угроз.',
-        'instructor': 'Профессор Сидоров А.В.',
-        'level': 'Продвинутый'
-    },
-    'network-defense': {
-        'name': 'Защита сетей',
-        'duration': 42,
-        'description': 'Изучение методов и технологий защиты компьютерных сетей.',
-        'instructor': 'Доцент Козлова М.П.',
-        'level': 'Средний'
-    }
-}
-
-# Существующие пользователи (вместо базы данных)
-EXISTING_USERS = {
-    'admin': 'admin@fefu.ru',
-    'user1': 'user1@mail.ru'
-}
 
 # Function-Based Views для существующих страниц
 def home_page(request):
-    """Главная страница"""
+    """Главная страница с реальными данными из БД"""
+    total_students = Student.objects.filter(is_active=True).count()
+    total_courses = Course.objects.filter(is_active=True).count()
+    total_instructors = Instructor.objects.filter(is_active=True).count()
+    recent_courses = Course.objects.filter(is_active=True).order_by('-created_at')[:3]
+    
     return render(request, 'fefu_lab/home.html', {
         'title': 'Главная страница',
-        'heading': 'Добро пожаловать в FEFU Lab!'
+        'heading': 'Добро пожаловать в FEFU Lab!',
+        'total_students': total_students,
+        'total_courses': total_courses,
+        'total_instructors': total_instructors,
+        'recent_courses': recent_courses
     })
 
 def about(request):
@@ -72,43 +30,52 @@ def about(request):
         'heading': 'О нашем проекте'
     })
 
-def student_profile(request, student_id):
-    """Профиль студента"""
-    if student_id in STUDENTS_DATA:
-        student_data = STUDENTS_DATA[student_id]
-        return render(request, 'fefu_lab/student_profile.html', {
-            'title': f'Студент {student_id}',
-            'heading': f'Профиль студента',
-            'student_id': student_id,
-            'student_info': student_data['info'],
-            'faculty': student_data['faculty'],
-            'status': student_data['status'],
-            'year': student_data['year'],
-            'students_data': STUDENTS_DATA
-        })
-    else:
-        raise Http404("Студент с таким ID не найден")
+def student_list(request):
+    """Список всех студентов"""
+    students = Student.objects.filter(is_active=True).order_by('last_name', 'first_name')
+    return render(request, 'fefu_lab/student_list.html', {
+        'title': 'Студенты',
+        'heading': 'Наши студенты',
+        'students': students
+    })
+
+def student_detail(request, pk):
+    """Детальная информация о студенте"""
+    student = get_object_or_404(Student, pk=pk, is_active=True)
+    enrollments = student.enrollments.filter(status='ACTIVE').select_related('course')
+    
+    return render(request, 'fefu_lab/student_detail.html', {
+        'title': f'{student.full_name}',
+        'heading': f'Профиль студента',
+        'student': student,
+        'enrollments': enrollments
+    })
+
+def course_list(request):
+    """Список всех курсов"""
+    courses = Course.objects.filter(is_active=True).order_by('-created_at')
+    return render(request, 'fefu_lab/course_list.html', {
+        'title': 'Курсы',
+        'heading': 'Наши курсы',
+        'courses': courses
+    })
 
 # Class-Based View для курсов
-class CourseView(View):
-    """Представление для отображения информации о курсе"""
+class CourseDetailView(View):
+    """Детальная информация о курсе"""
     
-    def get(self, request, course_slug):
-        if course_slug in COURSES_DATA:
-            course_data = COURSES_DATA[course_slug]
-            return render(request, 'fefu_lab/course_detail.html', {
-                'title': course_data['name'],
-                'heading': course_data['name'],
-                'course_slug': course_slug,
-                'course_name': course_data['name'],
-                'duration': course_data['duration'],
-                'description': course_data['description'],
-                'instructor': course_data['instructor'],
-                'level': course_data['level'],
-                'courses_data': COURSES_DATA
-            })
-        else:
-            raise Http404("Курс не найден")
+    def get(self, request, slug):
+        course = get_object_or_404(Course, slug=slug, is_active=True)
+        enrolled_students = course.enrollments.filter(status='ACTIVE').select_related('student')
+        available_seats = course.max_students - enrolled_students.count()
+        
+        return render(request, 'fefu_lab/course_detail.html', {
+            'title': course.title,
+            'heading': course.title,
+            'course': course,
+            'enrolled_students': enrolled_students,
+            'available_seats': available_seats
+        })
 
 # НОВЫЕ ПРЕДСТАВЛЕНИЯ ДЛЯ ФОРМ
 
@@ -132,22 +99,29 @@ def feedback_view(request):
     })
 
 def register_view(request):
-    """Обработка формы регистрации"""
+    """Обработка формы регистрации студента с сохранением в БД"""
     if request.method == 'POST':
-        form = RegistrationForm(request.POST)
+        form = StudentRegistrationForm(request.POST)
         if form.is_valid():
-            # В реальном приложении здесь была бы сохранение в БД
-            return render(request, 'fefu_lab/success.html', {
-                'title': 'Успешно!',
-                'heading': 'Регистрация завершена',
-                'message': 'Поздравляем! Вы успешно зарегистрировались в системе.'
-            })
+            try:
+                # Сохраняем студента в БД
+                student = form.save(commit=False)
+                student.is_active = True
+                student.save()
+                
+                return render(request, 'fefu_lab/success.html', {
+                    'title': 'Успешно!',
+                    'heading': 'Регистрация завершена',
+                    'message': f'Поздравляем, {student.first_name}! Вы успешно зарегистрировались в системе FEFU Lab.'
+                })
+            except Exception as e:
+                form.add_error(None, f'Ошибка при сохранении: {str(e)}')
     else:
-        form = RegistrationForm()
+        form = StudentRegistrationForm()
     
     return render(request, 'fefu_lab/register.html', {
         'title': 'Регистрация',
-        'heading': 'Регистрация нового пользователя',
+        'heading': 'Регистрация нового студента',
         'form': form
     })
 

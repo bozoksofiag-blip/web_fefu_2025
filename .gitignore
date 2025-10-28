@@ -78,3 +78,38 @@ media/
 *.pyc
 *.db
 *.pid
+# Virtual environment
+.venv/
+venv/
+ENV/
+
+# Database
+*.sqlite3
+*.db
+*.pid
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.installed.cfg
+*.egg
+*.manifest
+*.spec
+
+# Django
+*.log
+local_settings.py
+
+# IDE
+.vscode/
+.idea/
+.spyderproject
+.spyderproject
+.ropeproject
+
+# OS
+.DS_Store

@@ -1,17 +1,22 @@
-# Web FEFU 2025 Project
+# FEFU Lab - Учебный проект
 
-Django проект.
+Веб-приложение для управления студентами и курсами университета.
 
-## Маршруты
+## Лабораторные работы
 
-- `/` - Главная страница
-- `/about/` - О нас
-- `/student/<id>/` - Профиль студента
-- `/course/<slug>/` - Информация о курсе
+### Lab 1: Основы Django
+- Настройка проекта и приложения
+- Маршрутизация и представления
+- Статические и динамические URL
 
-## Установка
+### Lab 2: Формы и шаблоны  
+- HTML шаблоны с наследованием
+- Формы обратной связи и регистрации
+- Server-side валидация
+- CSRF защита
 
-1. `python -m venv .venv`
-2. `source .venv/bin/activate` (Linux/Mac) или `.venv\Scripts\activate` (Windows)
-3. `pip install django`
-4. `python manage.py runserver`
+### Lab 3: База данных
+- Модели: Student, Instructor, Course, Enrollment
+- Django ORM и миграции
+- Админ-панель на русском языке
+- Интеграция с реальной БД
