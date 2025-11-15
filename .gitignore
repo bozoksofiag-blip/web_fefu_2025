@@ -2,9 +2,11 @@
 *.pyc
 __pycache__/
 db.sqlite3
+
+# Media files
 media/
 
-# Virtual Environment
+# Environment
 .venv/
 venv/
 env/
