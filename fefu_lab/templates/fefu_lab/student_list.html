@@ -1,0 +1,63 @@
+{% extends 'fefu_lab/base.html' %}
+
+{% block title %}Все студенты - FEFU University{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Наши студенты</h1>
+    <p class="page-subtitle">Познакомьтесь с активными участниками нашего университетского сообщества</p>
+</div>
+
+{% if students %}
+<div class="grid grid-3">
+    {% for student in students %}
+    <div class="student-card text-center">
+        <div class="student-avatar">
+            {% if student.avatar %}
+                <img src="{{ student.avatar.url }}" alt="{{ student.full_name }}" class="avatar-img">
+            {% else %}
+                <div class="avatar-placeholder">{{ student.first_name|first }}{{ student.last_name|first }}</div>
+            {% endif %}
+        </div>
+        <h3 class="student-name">{{ student.full_name }}</h3>
+        <div class="student-meta">
+            <p><strong>🎓 Факультет:</strong> {{ student.get_faculty_display }}</p>
+            <p><strong>👤 Роль:</strong> 
+                <span class="role-badge {% if student.role == 'STUDENT' %}role-student{% elif student.role == 'TEACHER' %}role-teacher{% else %}role-admin{% endif %}">
+                    {{ student.get_role_display }}
+                </span>
+            </p>
+            {% if student.email %}
+            <p><strong>📧 Email:</strong> {{ student.email }}</p>
+            {% endif %}
+        </div>
+        <div class="student-actions">
+            <a href="/student/{{ student.pk }}/" class="btn">Профиль</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card text-center">
+    <h3>👥 Студенты пока не зарегистрированы</h3>
+    <p>Будьте первым, кто присоединится к нашему университету!</p>
+    <a href="/register/" class="btn">Зарегистрироваться</a>
+</div>
+{% endif %}
+
+<style>
+.student-avatar { margin-bottom: 1rem; }
+.avatar-img { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid #4f46e5; }
+.avatar-placeholder { 
+    width: 80px; height: 80px; border-radius: 50%; 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white; display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; font-weight: 600; margin: 0 auto;
+}
+.role-badge { padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; }
+.role-student { background: #dbeafe; color: #1e40af; }
+.role-teacher { background: #fef3c7; color: #92400e; }
+.role-admin { background: #fce7f3; color: #be185d; }
+.student-actions { margin-top: 1rem; }
+</style>
+{% endblock %}

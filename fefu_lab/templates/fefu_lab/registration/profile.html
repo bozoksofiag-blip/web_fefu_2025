@@ -1,0 +1,110 @@
+{% extends 'fefu_lab/base.html' %}
+
+{% block title %}Мой профиль - FEFU University{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Мой профиль</h1>
+    <p class="page-subtitle">Управляйте вашими личными данными и настройками</p>
+</div>
+
+<div class="grid grid-2">
+    <!-- Основная информация -->
+    <div class="card">
+        <h2 class="section-title">Основная информация</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label">Аватар</label>
+                {% if student_profile.avatar %}
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <img src="{{ student_profile.avatar.url }}" alt="Аватар" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #4f46e5;">
+                    </div>
+                {% endif %}
+                {{ profile_form.avatar }}
+            </div>
+
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">Имя</label>
+                    {{ user_form.first_name }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Фамилия</label>
+                    {{ user_form.last_name }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                {{ user_form.email }}
+            </div>
+
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">Телефон</label>
+                    {{ profile_form.phone }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Факультет</label>
+                    {{ profile_form.faculty }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">О себе</label>
+                {{ profile_form.description }}
+            </div>
+
+            <button type="submit" class="btn" style="width: 100%;">Сохранить изменения</button>
+        </form>
+    </div>
+
+    <!-- Статистика и информация -->
+    <div class="card">
+        <h2 class="section-title">Моя статистика</h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-number">5</span>
+                <span class="stat-label">Активных курсов</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">87%</span>
+                <span class="stat-label">Успеваемость</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">156</span>
+                <span class="stat-label">Часов обучения</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">12</span>
+                <span class="stat-label">Выполнено заданий</span>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <h3>📊 Прогресс обучения</h3>
+            <div style="background: #f3f4f6; border-radius: 8px; padding: 1rem; margin-top: 1rem;">
+                <div style="display: flex; justify-content: between; margin-bottom: 0.5rem;">
+                    <span>Общий прогресс</span>
+                    <span>65%</span>
+                </div>
+                <div style="background: #e5e7eb; border-radius: 4px; height: 8px;">
+                    <div style="background: #10b981; height: 100%; width: 65%; border-radius: 4px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <h3>🎯 Быстрые действия</h3>
+            <div style="display: grid; gap: 0.5rem; margin-top: 1rem;">
+                <a href="/dashboard/student/" class="btn btn-secondary">Мои курсы</a>
+                <a href="/courses/" class="btn btn-secondary">Все курсы</a>
+                <a href="/feedback/" class="btn btn-secondary">Обратная связь</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,45 +1,66 @@
-{% extends "fefu_lab/base.html" %}
+{% extends 'fefu_lab/base.html' %}
 
-{% block title %}{{ title }}{% endblock %}
-{% block heading %}{{ heading }}{% endblock %}
+{% block title %}Все курсы - FEFU University{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h2 style="color: #4a5568; margin-bottom: 20px;">
-        <i class="fas fa-book-open"></i> Доступные курсы ({{ courses.count }})
-    </h2>
-    
-    <div class="info-grid">
-        {% for course in courses %}
-        <div class="info-item">
-            <h3 style="color: #2d3748; margin-bottom: 10px;">{{ course.title }}</h3>
-            <p><strong>Преподаватель:</strong> 
+<div class="page-header">
+    <h1 class="page-title">Все курсы</h1>
+    <p class="page-subtitle">Выберите курс для углубленного изучения</p>
+</div>
+
+{% if courses %}
+<div class="grid grid-3">
+    {% for course in courses %}
+    <div class="course-card">
+        <div class="course-badge">
+            <span class="badge {% if course.level == 'BEGINNER' %}badge-beginner{% elif course.level == 'INTERMEDIATE' %}badge-intermediate{% else %}badge-advanced{% endif %}">
+                {{ course.get_level_display }}
+            </span>
+        </div>
+        <h3 class="course-title">{{ course.title }}</h3>
+        <div class="course-meta">
+            <p><strong>👨‍🏫 Преподаватель:</strong> 
                 {% if course.instructor %}
                     {{ course.instructor.full_name }}
                 {% else %}
                     Не назначен
                 {% endif %}
             </p>
-            <p><strong>Продолжительность:</strong> {{ course.duration }} часов</p>
-            <p><strong>Уровень:</strong> {{ course.get_level_display }}</p>
-            <p><strong>Стоимость:</strong> 
-                {% if course.price > 0 %}
-                    {{ course.price }} руб.
+            <p><strong>⏱️ Продолжительность:</strong> {{ course.duration }} часов</p>
+            <p><strong>💰 Стоимость:</strong> 
+                {% if course.price == 0 %}
+                    <span class="free-badge">Бесплатно</span>
                 {% else %}
-                    Бесплатно
+                    {{ course.price }} ₽
                 {% endif %}
             </p>
-            <p><strong>Студентов:</strong> {{ course.get_enrolled_students_count }}/{{ course.max_students }}</p>
-            
-            <a href="{% url 'course_detail' course.slug %}" class="btn" style="margin-top: 10px;">
-                <i class="fas fa-info-circle"></i> Подробнее
-            </a>
         </div>
-        {% empty %}
-        <div class="info-item">
-            <p>Курсы не найдены</p>
+        <p class="course-description">{{ course.description|truncatewords:25 }}</p>
+        <div class="course-actions">
+            <a href="/course/{{ course.slug }}/" class="btn">Подробнее</a>
+            {% if user.is_authenticated %}
+                <button class="btn btn-secondary">Записаться</button>
+            {% endif %}
         </div>
-        {% endfor %}
     </div>
+    {% endfor %}
 </div>
+{% else %}
+<div class="card text-center">
+    <h3>📚 Курсы пока не добавлены</h3>
+    <p>Мы работаем над созданием новых образовательных программ. Следите за обновлениями!</p>
+</div>
+{% endif %}
+
+<style>
+.course-badge { margin-bottom: 1rem; }
+.badge { padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+.badge-beginner { background: #d1fae5; color: #065f46; }
+.badge-intermediate { background: #fef3c7; color: #92400e; }
+.badge-advanced { background: #fee2e2; color: #991b1b; }
+.free-badge { background: #10b981; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; }
+.course-description { color: #6b7280; margin-bottom: 1.5rem; line-height: 1.5; }
+.course-actions { display: flex; gap: 0.5rem; }
+.course-actions .btn { flex: 1; }
+</style>
 {% endblock %}

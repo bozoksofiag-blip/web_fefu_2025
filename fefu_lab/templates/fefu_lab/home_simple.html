@@ -1,0 +1,28 @@
+{% extends 'fefu_lab/base_simple.html' %}
+
+{% block title %}Главная страница{% endblock %}
+
+{% block content %}
+<h1>Добро пожаловать в университет!</h1>
+
+<div style="text-align: center; margin-bottom: 40px;">
+    <p>Это главная страница нашего сайта.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px;">
+    <div style="text-align: center;">
+        <h3> {{ total_students }}+</h3>
+        <p>Активных студентов</p>
+    </div>
+    <div style="text-align: center;">
+        <h3>{{ total_courses }}+</h3>
+        <p>Доступных курсов</p>
+    </div>
+    <div style="text-align: center;">
+        <h3>10+</h3>
+        <p>Преподавателей</p>
+    </div>
+</div>
+
+<p>Система аутентификации успешно установлена!</p>
+{% endblock %}

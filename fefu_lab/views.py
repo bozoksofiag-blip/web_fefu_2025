@@ -1,160 +1,251 @@
-from django.http import HttpResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
-from django.views import View
-from django.db.models import Count, Q
-from .forms import FeedbackForm, RegistrationForm, LoginForm, StudentRegistrationForm
-from .models import Student, Course, Instructor, Enrollment
-from django.core.exceptions import ValidationError
+from django.contrib.auth import login, logout, authenticate
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib import messages
+from django.http import HttpResponseForbidden
+from .forms import UserRegisterForm, UserLoginForm, ProfileUpdateForm, UserUpdateForm, FeedbackForm
+from .models import Student, Course, Enrollment
 
-# Function-Based Views для существующих страниц
+
 def home_page(request):
-    """Главная страница с реальными данными из БД"""
     total_students = Student.objects.filter(is_active=True).count()
     total_courses = Course.objects.filter(is_active=True).count()
-    total_instructors = Instructor.objects.filter(is_active=True).count()
     recent_courses = Course.objects.filter(is_active=True).order_by('-created_at')[:3]
     
     return render(request, 'fefu_lab/home.html', {
         'title': 'Главная страница',
-        'heading': 'Добро пожаловать в FEFU Lab!',
         'total_students': total_students,
         'total_courses': total_courses,
-        'total_instructors': total_instructors,
         'recent_courses': recent_courses
     })
 
-def about(request):
-    """Страница 'О нас'"""
-    return render(request, 'fefu_lab/about.html', {
-        'title': 'О нас',
-        'heading': 'О нашем проекте'
-    })
 
-def student_list(request):
-    """Список всех студентов"""
-    students = Student.objects.filter(is_active=True).order_by('last_name', 'first_name')
-    return render(request, 'fefu_lab/student_list.html', {
-        'title': 'Студенты',
-        'heading': 'Наши студенты',
-        'students': students
-    })
+def about_page(request):
+    return render(request, 'fefu_lab/about.html', {'title': 'О нас'})
+
 
 def student_detail(request, pk):
-    """Детальная информация о студенте"""
-    student = get_object_or_404(Student, pk=pk, is_active=True)
-    enrollments = student.enrollments.filter(status='ACTIVE').select_related('course')
+    student = get_object_or_404(Student, pk=pk)
+    enrolled_courses = Enrollment.objects.filter(student=student, status='ACTIVE')
     
     return render(request, 'fefu_lab/student_detail.html', {
-        'title': f'{student.full_name}',
-        'heading': f'Профиль студента',
         'student': student,
-        'enrollments': enrollments
+        'enrolled_courses': enrolled_courses,
+        'title': f'Студент {student.full_name}'
     })
+
+
+def course_detail(request, slug):
+    course = get_object_or_404(Course, slug=slug)
+    enrolled_students = Enrollment.objects.filter(course=course, status='ACTIVE')
+    
+    return render(request, 'fefu_lab/course_detail.html', {
+        'course': course,
+        'enrolled_students': enrolled_students,
+        'title': course.title
+    })
+
 
 def course_list(request):
     """Список всех курсов"""
-    courses = Course.objects.filter(is_active=True).order_by('-created_at')
+    courses = Course.objects.filter(is_active=True)
     return render(request, 'fefu_lab/course_list.html', {
-        'title': 'Курсы',
-        'heading': 'Наши курсы',
-        'courses': courses
+        'courses': courses,
+        'title': 'Все курсы'
     })
 
-# Class-Based View для курсов
-class CourseDetailView(View):
-    """Детальная информация о курсе"""
-    
-    def get(self, request, slug):
-        course = get_object_or_404(Course, slug=slug, is_active=True)
-        enrolled_students = course.enrollments.filter(status='ACTIVE').select_related('student')
-        available_seats = course.max_students - enrolled_students.count()
-        
-        return render(request, 'fefu_lab/course_detail.html', {
-            'title': course.title,
-            'heading': course.title,
-            'course': course,
-            'enrolled_students': enrolled_students,
-            'available_seats': available_seats
-        })
 
-# НОВЫЕ ПРЕДСТАВЛЕНИЯ ДЛЯ ФОРМ
+def student_list(request):
+    """Список всех студентов"""
+    students = Student.objects.filter(is_active=True)
+    return render(request, 'fefu_lab/student_list.html', {
+        'students': students,
+        'title': 'Все студенты'
+    })
+
 
 def feedback_view(request):
-    """Обработка формы обратной связи"""
+    """Обратная связь"""
     if request.method == 'POST':
         form = FeedbackForm(request.POST)
         if form.is_valid():
-            return render(request, 'fefu_lab/success.html', {
-                'title': 'Успешно!',
-                'heading': 'Сообщение отправлено',
-                'message': 'Спасибо за ваше сообщение! Мы свяжемся с вами в ближайшее время.'
-            })
+            # Обработка формы обратной связи
+            messages.success(request, 'Спасибо за ваше сообщение!')
+            return redirect('home_page')
     else:
         form = FeedbackForm()
-    
     return render(request, 'fefu_lab/feedback.html', {
-        'title': 'Обратная связь',
-        'heading': 'Обратная связь',
-        'form': form
+        'form': form, 
+        'title': 'Обратная связь'
     })
+
+
+# НОВЫЕ ПРЕДСТАВЛЕНИЯ ДЛЯ АУТЕНТИФИКАЦИИ
 
 def register_view(request):
-    """Обработка формы регистрации студента с сохранением в БД"""
     if request.method == 'POST':
-        form = StudentRegistrationForm(request.POST)
+        form = UserRegisterForm(request.POST)
         if form.is_valid():
-            try:
-                # Сохраняем студента в БД
-                student = form.save(commit=False)
-                student.is_active = True
+            user = form.save()
+
+            # Обновляем существующую запись Student или создаем новую
+            student, created = Student.objects.get_or_create(
+                email=user.email,
+                defaults={
+                    'user': user,
+                    'first_name': user.first_name,
+                    'last_name': user.last_name,
+                    'role': 'STUDENT'
+                }
+            )
+
+            if not created:
+                student.user = user
                 student.save()
-                
-                return render(request, 'fefu_lab/success.html', {
-                    'title': 'Успешно!',
-                    'heading': 'Регистрация завершена',
-                    'message': f'Поздравляем, {student.first_name}! Вы успешно зарегистрировались в системе FEFU Lab.'
-                })
-            except Exception as e:
-                form.add_error(None, f'Ошибка при сохранении: {str(e)}')
+
+            # ФИКС: Аутентифицируем пользователя заново
+            user = authenticate(
+                request, 
+                username=user.username, 
+                password=form.cleaned_data['password1']
+            )
+            
+            if user is not None:
+                login(request, user)
+                messages.success(request, 'Регистрация прошла успешно!')
+                return redirect('profile')
+            else:
+                # Если аутентификация не удалась, все равно редиректим на вход
+                messages.success(request, 'Регистрация прошла успешно! Теперь войдите в систему.')
+                return redirect('login')
     else:
-        form = StudentRegistrationForm()
-    
-    return render(request, 'fefu_lab/register.html', {
-        'title': 'Регистрация',
-        'heading': 'Регистрация нового студента',
-        'form': form
-    })
+        form = UserRegisterForm()
+    return render(request, 'fefu_lab/registration/register.html', {'form': form})
+
 
 def login_view(request):
-    """Обработка формы входа в систему"""
     if request.method == 'POST':
-        form = LoginForm(request.POST)
+        form = UserLoginForm(request.POST)
         if form.is_valid():
-            return render(request, 'fefu_lab/success.html', {
-                'title': 'Успешно!',
-                'heading': 'Вход выполнен',
-                'message': 'Вход выполнен успешно! Добро пожаловать в систему.'
-            })
+            username = form.cleaned_data.get('username')
+            password = form.cleaned_data.get('password')
+            user = authenticate(request, username=username, password=password)
+            if user is not None:
+                login(request, user)
+                messages.success(request, f'Добро пожаловать, {user.first_name}!')
+                next_url = request.GET.get('next', 'profile')
+                return redirect(next_url)
+            else:
+                messages.error(request, 'Неверный email или пароль')
     else:
-        form = LoginForm()
-    
-    return render(request, 'fefu_lab/login.html', {
-        'title': 'Вход в систему',
-        'heading': 'Вход в систему',
-        'form': form
-    })
+        form = UserLoginForm()
+    return render(request, 'fefu_lab/registration/login.html', {'form': form})
 
-def success_view(request):
-    """Страница успешного выполнения действия"""
-    return render(request, 'fefu_lab/success.html', {
-        'title': 'Успешно',
-        'heading': 'Операция выполнена',
-        'message': 'Действие выполнено успешно!'
-    })
 
-# Обработчик 404 для несуществующих страниц
-def custom_404(request, exception):
-    return render(request, 'fefu_lab/404.html', {
-        'title': 'Страница не найдена',
-        'heading': '404 - Страница не найдена'
-    }, status=404)
+def logout_view(request):
+    logout(request)
+    messages.info(request, 'Вы успешно вышли из системы')
+    return redirect('home_page')
+
+
+@login_required
+def profile_view(request):
+    # Получаем или создаем профиль студента
+    student_profile, created = Student.objects.get_or_create(
+        user=request.user,
+        defaults={
+            'first_name': request.user.first_name,
+            'last_name': request.user.last_name,
+            'email': request.user.email,
+            'role': 'STUDENT'
+        }
+    )
+
+    if request.method == 'POST':
+        user_form = UserUpdateForm(request.POST, instance=request.user)
+        profile_form = ProfileUpdateForm(request.POST, request.FILES, instance=student_profile)
+
+        if user_form.is_valid() and profile_form.is_valid():
+            user_form.save()
+            profile_form.save()
+            messages.success(request, 'Профиль успешно обновлен!')
+            return redirect('profile')
+    else:
+        user_form = UserUpdateForm(instance=request.user)
+        profile_form = ProfileUpdateForm(instance=student_profile)
+
+    context = {
+        'user_form': user_form,
+        'profile_form': profile_form,
+        'student_profile': student_profile
+    }
+    return render(request, 'fefu_lab/registration/profile.html', context)
+
+
+# Декораторы для проверки ролей
+def is_teacher(user):
+    return user.is_authenticated and hasattr(user, 'student_profile') and user.student_profile.role == 'TEACHER'
+
+
+def is_admin(user):
+    return user.is_authenticated and (
+                user.is_staff or (hasattr(user, 'student_profile') and user.student_profile.role == 'ADMIN'))
+
+
+def is_student(user):
+    return user.is_authenticated and hasattr(user, 'student_profile') and user.student_profile.role == 'STUDENT'
+
+
+# Личные кабинеты
+@login_required
+def student_dashboard(request):
+    student_profile = get_object_or_404(Student, user=request.user)
+    enrolled_courses = Enrollment.objects.filter(student=student_profile, status='ACTIVE')
+
+    context = {
+        'student': student_profile,
+        'enrolled_courses': enrolled_courses,
+        'title': 'Личный кабинет студента'
+    }
+    return render(request, 'fefu_lab/dashboard/student_dashboard.html', context)
+
+
+@login_required
+@user_passes_test(is_teacher)
+def teacher_dashboard(request):
+    teacher_profile = get_object_or_404(Student, user=request.user, role='TEACHER')
+    teacher_courses = Course.objects.filter(instructor=teacher_profile, is_active=True)
+
+    # Получаем студентов для каждого курса
+    courses_with_students = []
+    for course in teacher_courses:
+        enrollments = Enrollment.objects.filter(course=course, status='ACTIVE')
+        courses_with_students.append({
+            'course': course,
+            'students': [enrollment.student for enrollment in enrollments]
+        })
+
+    context = {
+        'teacher': teacher_profile,
+        'courses_with_students': courses_with_students,
+        'title': 'Кабинет преподавателя'
+    }
+    return render(request, 'fefu_lab/dashboard/teacher_dashboard.html', context)
+
+
+@login_required
+@user_passes_test(is_admin)
+def admin_dashboard(request):
+    total_students = Student.objects.filter(role='STUDENT', is_active=True).count()
+    total_teachers = Student.objects.filter(role='TEACHER', is_active=True).count()
+    total_courses = Course.objects.filter(is_active=True).count()
+    total_enrollments = Enrollment.objects.filter(status='ACTIVE').count()
+
+    context = {
+        'total_students': total_students,
+        'total_teachers': total_teachers,
+        'total_courses': total_courses,
+        'total_enrollments': total_enrollments,
+        'title': 'Панель администратора'
+    }
+    return render(request, 'fefu_lab/dashboard/admin_dashboard.html', context)

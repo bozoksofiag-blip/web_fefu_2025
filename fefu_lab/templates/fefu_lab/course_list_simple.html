@@ -1,0 +1,22 @@
+{% extends 'fefu_lab/base_simple.html' %}
+
+{% block title %}Все курсы{% endblock %}
+
+{% block content %}
+<h2>Все курсы</h2>
+
+{% if courses %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+        {% for course in courses %}
+            <div style="border: 1px solid #ddd; padding: 20px; border-radius: 5px;">
+                <h3>{{ course.title }}</h3>
+                <p>{{ course.description|truncatewords:20 }}</p>
+                <p><strong>Продолжительность:</strong> {{ course.duration }} часов</p>
+                <a href="/course/{{ course.slug }}/">Подробнее</a>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>Курсы пока не добавлены.</p>
+{% endif %}
+{% endblock %}

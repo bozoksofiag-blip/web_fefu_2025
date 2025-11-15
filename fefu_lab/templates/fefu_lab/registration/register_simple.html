@@ -1,0 +1,17 @@
+{% extends 'fefu_lab/base_simple.html' %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+<h2>Регистрация</h2>
+<form method="post" style="max-width: 400px;">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px;">
+        Зарегистрироваться
+    </button>
+</form>
+<p style="margin-top: 20px;">
+    Уже есть аккаунт? <a href="/login/">Войдите</a>
+</p>
+{% endblock %}

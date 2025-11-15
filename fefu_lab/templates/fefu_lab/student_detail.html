@@ -1,0 +1,90 @@
+{% extends 'fefu_lab/base.html' %}
+
+{% block title %}Профиль студента - {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="grid grid-2" style="align-items: center; gap: 2rem;">
+        <div>
+            <h1 class="page-title">{{ student.full_name }}</h1>
+            <p class="page-subtitle">Профиль студента</p>
+        </div>
+        <div class="text-center">
+            {% if student.avatar %}
+                <img src="{{ student.avatar.url }}" alt="{{ student.full_name }}" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid #4f46e5;">
+            {% else %}
+                <div style="width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 600; margin: 0 auto;">
+                    {{ student.first_name|first }}{{ student.last_name|first }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <!-- Основная информация -->
+    <div class="card">
+        <h2 class="section-title">📋 Основная информация</h2>
+        <div class="student-info">
+            <p><strong>🎓 Факультет:</strong> {{ student.get_faculty_display }}</p>
+            <p><strong>👤 Роль:</strong> 
+                <span class="role-badge {% if student.role == 'STUDENT' %}role-student{% elif student.role == 'TEACHER' %}role-teacher{% else %}role-admin{% endif %}">
+                    {{ student.get_role_display }}
+                </span>
+            </p>
+            <p><strong>📧 Email:</strong> {{ student.email }}</p>
+            {% if student.phone %}
+            <p><strong>📞 Телефон:</strong> {{ student.phone }}</p>
+            {% endif %}
+            {% if student.birth_date %}
+            <p><strong>🎂 Дата рождения:</strong> {{ student.birth_date }}</p>
+            {% endif %}
+            <p><strong>📅 Дата регистрации:</strong> {{ student.created_at|date:"d.m.Y" }}</p>
+        </div>
+
+        {% if student.description %}
+        <div style="margin-top: 1.5rem;">
+            <h3>📝 О себе</h3>
+            <p style="color: #6b7280; line-height: 1.6;">{{ student.description }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Курсы студента -->
+    <div class="card">
+        <h2 class="section-title">📚 Активные курсы</h2>
+        {% if enrolled_courses %}
+            <div class="course-list">
+                {% for enrollment in enrolled_courses %}
+                <div class="course-item" style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                    <h4>{{ enrollment.course.title }}</h4>
+                    <p style="color: #6b7280; margin-bottom: 0.5rem;">{{ enrollment.course.description|truncatewords:15 }}</p>
+                    <div style="display: flex; justify-content: between; align-items: center;">
+                        <span class="status-badge {% if enrollment.status == 'ACTIVE' %}status-active{% elif enrollment.status == 'COMPLETED' %}status-completed{% else %}status-cancelled{% endif %}">
+                            {{ enrollment.get_status_display }}
+                        </span>
+                        <a href="/course/{{ enrollment.course.slug }}/" class="btn btn-secondary" style="padding: 4px 12px; font-size: 0.9rem;">Подробнее</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center" style="color: #6b7280; padding: 2rem;">
+                <p>🎯 Студент еще не записан на курсы</p>
+                <a href="/courses/" class="btn">Посмотреть курсы</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.role-badge, .status-badge { padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+.role-student { background: #dbeafe; color: #1e40af; }
+.role-teacher { background: #fef3c7; color: #92400e; }
+.role-admin { background: #fce7f3; color: #be185d; }
+.status-active { background: #d1fae5; color: #065f46; }
+.status-completed { background: #fef3c7; color: #92400e; }
+.status-cancelled { background: #fee2e2; color: #991b1b; }
+.student-info p { margin-bottom: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid #f3f4f6; }
+</style>
+{% endblock %}

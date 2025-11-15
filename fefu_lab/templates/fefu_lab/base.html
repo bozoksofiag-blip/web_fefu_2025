@@ -3,54 +3,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FEFU Lab - {% block title %}{% endblock %}</title>
+    <title>{% block title %}FEFU University{% endblock %}</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'fefu_lab/css/style.css' %}">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .text-center { text-align: center; }
+        .text-muted { color: #6b7280; }
+        .mb-4 { margin-bottom: 1.5rem; }
+        .mt-4 { margin-top: 1.5rem; }
+        .text-primary { color: #4f46e5; }
+        .page-header { margin-bottom: 2rem; }
+        .page-title { font-size: 2.5rem; font-weight: 700; color: #1f2937; margin-bottom: 0.5rem; }
+        .page-subtitle { font-size: 1.25rem; color: #6b7280; }
+    </style>
 </head>
 <body>
-    <nav class="navbar">
-    <div class="nav-container">
-        <a href="/" class="nav-logo">
-            <i class="fas fa-graduation-cap"></i> FEFU Lab
-        </a>
-        <div class="nav-menu">
-            <a href="/" class="nav-link">
-                <i class="fas fa-home"></i> Главная
-            </a>
-            <a href="/about/" class="nav-link">
-                <i class="fas fa-info-circle"></i> О нас
-            </a>
-            <a href="/students/" class="nav-link">
-                <i class="fas fa-users"></i> Студенты
-            </a>
-            <a href="/courses/" class="nav-link">
-                <i class="fas fa-book"></i> Курсы
-            </a>
-            <a href="/feedback/" class="nav-link">
-                <i class="fas fa-comments"></i> Обратная связь
-            </a>
-            <a href="/register/" class="nav-link">
-                <i class="fas fa-user-plus"></i> Регистрация
-            </a>
-            <a href="/login/" class="nav-link">
-                <i class="fas fa-sign-in-alt"></i> Вход
-            </a>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>🎓 FEFU Lab</h1>
+                </div>
+                <nav class="nav">
+                    <a href="/" class="nav-link">Главная</a>
+                    <a href="/about/" class="nav-link">О нас</a>
+                    <a href="/courses/" class="nav-link">Курсы</a>
+                    <a href="/students/" class="nav-link">Студенты</a>
+                    <a href="/feedback/" class="nav-link">Обратная связь</a>
+                    
+                    {% if user.is_authenticated %}
+                        <div class="user-menu">
+                            {% if user.student_profile.role == 'TEACHER' or user.student_profile.role == 'ADMIN' %}
+                                <a href="/dashboard/teacher/" class="nav-link">Кабинет преподавателя</a>
+                            {% else %}
+                                <a href="/dashboard/student/" class="nav-link">Мои курсы</a>
+                            {% endif %}
+                            <a href="/profile/" class="nav-link user-name">👤 {{ user.first_name }}</a>
+                            {% if user.is_staff or user.student_profile.role == 'ADMIN' %}
+                                <a href="/admin/" class="nav-link admin-link">⚙️ Админка</a>
+                            {% endif %}
+                            <a href="/logout/" class="nav-link logout-link">🚪 Выйти</a>
+                        </div>
+                    {% else %}
+                        <div class="auth-links">
+                            <a href="/login/" class="nav-link login-link">Вход</a>
+                            <a href="/register/" class="nav-link register-link">Регистрация</a>
+                        </div>
+                    {% endif %}
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="container">
+        <div class="messages-container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
         </div>
     </div>
-</nav>
+    {% endif %}
 
-    <main class="main-content">
+    <!-- Main Content -->
+    <main class="main">
         <div class="container">
-            <h1 class="page-heading">{% block heading %}{% endblock %}</h1>
-            {% block content %}{% endblock %}
+            {% block content %}
+            {% endblock %}
         </div>
     </main>
 
-<footer class="footer">
-    <div class="container">
-        <p>&copy; 2024 FEFU Лаб. Учебный проект по веб-технологиям</p>
-    </div>
-</footer>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FEFU Lab</h3>
+                    <p>Образовательная платформа университета ДВФУ</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Контакты</h4>
+                    <p>Email: info@fefu.ru</p>
+                    <p>Телефон: +7 (423) 265-24-24</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Быстрые ссылки</h4>
+                    <a href="/">Главная</a>
+                    <a href="/courses/">Курсы</a>
+                    <a href="/about/">О нас</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 FEFU University. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
 </body>
 </html>

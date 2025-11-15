@@ -1,0 +1,62 @@
+{% extends 'fefu_lab/base.html' %}
+
+{% block title %}Вход в систему - FEFU University{% endblock %}
+
+{% block content %}
+<div class="grid grid-2" style="align-items: center; gap: 3rem;">
+    <div class="card">
+        <div class="text-center mb-4">
+            <h1>Добро пожаловать!</h1>
+            <p class="text-muted">Войдите в свой аккаунт для продолжения</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div class="form-group">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <div class="alert alert-error" style="margin-top: 0.5rem;">
+                        {% for error in field.errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn" style="width: 100%;">Войти в систему</button>
+        </form>
+
+        <div class="text-center mt-4">
+            <p>Нет аккаунта? <a href="/register/" class="text-primary">Зарегистрируйтесь</a></p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="text-center">
+            <h2>🎓 Преимущества обучения</h2>
+            <div style="text-align: left; margin-top: 2rem;">
+                <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                    <span style="background: #10b981; color: white; padding: 8px; border-radius: 8px; margin-right: 1rem;">📚</span>
+                    <span>Доступ к современным курсам</span>
+                </div>
+                <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                    <span style="background: #3b82f6; color: white; padding: 8px; border-radius: 8px; margin-right: 1rem;">👥</span>
+                    <span>Общение с преподавателями</span>
+                </div>
+                <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                    <span style="background: #8b5cf6; color: white; padding: 8px; border-radius: 8px; margin-right: 1rem;">📈</span>
+                    <span>Отслеживание прогресса</span>
+                </div>
+                <div style="display: flex; align-items: center;">
+                    <span style="background: #f59e0b; color: white; padding: 8px; border-radius: 8px; margin-right: 1rem;">🏆</span>
+                    <span>Сертификаты об окончании</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

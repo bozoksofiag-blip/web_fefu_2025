@@ -1,48 +1,73 @@
-{% extends "fefu_lab/base.html" %}
+{% extends 'fefu_lab/base.html' %}
 
-{% block title %}О нас{% endblock %}
-{% block heading %}О нашем проекте{% endblock %}
+{% block title %}О нас - FEFU University{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div style="text-align: center; margin-bottom: 30px;">
-        <i class="fas fa-heart" style="font-size: 3rem; color: #e53e3e; margin-bottom: 15px;"></i>
-        <h2 style="color: #4a5568;">Вообще не хочется делать этот проект, но зачетик хочется, поэтому ловите</h2>
+<div class="page-header text-center">
+    <h1 class="page-title">О нашем университете</h1>
+    <p class="page-subtitle">Дальневосточный федеральный университет - ведущий образовательный центр Дальнего Востока</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <h2>🎯 Наша миссия</h2>
+        <p>Мы создаем образовательную экосистему, которая объединяет студентов, преподавателей и индустриальных партнеров для решения актуальных задач современности.</p>
     </div>
-    
-    <div style="background: rgba(102, 126, 234, 0.1); padding: 25px; border-radius: 10px; border-left: 4px solid #667eea;">
-        <h3 style="color: #4a5568; margin-bottom: 15px;"><i class="fas fa-info-circle"></i> О проекте</h3>
-        <p style="color: #718096; line-height: 1.6;">
-            Этот учебный проект разработан в рамках изучения веб-технологий и фреймворка Django. 
-            Здесь реализованы основные концепции веб-разработки: маршрутизация, представления, 
-            формы, валидация данных и работа с шаблонами.
-        </p>
+    <div class="card">
+        <h2>🚀 Наше видение</h2>
+        <p>Стать флагманом образования и исследований в Азиатско-Тихоокеанском регионе, готовя специалистов мирового уровня.</p>
     </div>
-    
-    <div style="margin-top: 30px;">
-        <h3 style="color: #4a5568; margin-bottom: 20px;"><i class="fas fa-check-circle"></i> Что реализовано</h3>
-        <ul style="color: #718096; list-style: none; padding-left: 0;">
-            <li style="margin-bottom: 10px; padding-left: 25px; position: relative;">
-                <i class="fas fa-check" style="color: #48bb78; position: absolute; left: 0;"></i>
-                Система маршрутизации с статическими и динамическими URL
-            </li>
-            <li style="margin-bottom: 10px; padding-left: 25px; position: relative;">
-                <i class="fas fa-check" style="color: #48bb78; position: absolute; left: 0;"></i>
-                Function-Based и Class-Based представления
-            </li>
-            <li style="margin-bottom: 10px; padding-left: 25px; position: relative;">
-                <i class="fas fa-check" style="color: #48bb78; position: absolute; left: 0;"></i>
-                Формы с server-side валидацией
-            </li>
-            <li style="margin-bottom: 10px; padding-left: 25px; position: relative;">
-                <i class="fas fa-check" style="color: #48bb78; position: absolute; left: 0;"></i>
-                Защита от CSRF-атак
-            </li>
-            <li style="margin-bottom: 10px; padding-left: 25px; position: relative;">
-                <i class="fas fa-check" style="color: #48bb78; position: absolute; left: 0;"></i>
-                Красивые HTML-шаблоны с иконками
-            </li>
-        </ul>
+</div>
+
+<section class="dashboard-section mt-4">
+    <h2 class="section-title">Наши преимущества</h2>
+    <div class="grid grid-3">
+        <div class="card text-center">
+            <h3>🏆 Качество</h3>
+            <p>Высокие стандарты образования и современные методики преподавания</p>
+        </div>
+        <div class="card text-center">
+            <h3>🔬 Исследования</h3>
+            <p>Передовые научные исследования и инновационные разработки</p>
+        </div>
+        <div class="card text-center">
+            <h3>🌍 Международность</h3>
+            <p>Международные программы и партнерства с ведущими вузами мира</p>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-section">
+    <h2 class="section-title">Факультеты</h2>
+    <div class="grid grid-2">
+        <div class="card">
+            <h3>💻 Школа цифровой экономики</h3>
+            <p>Программирование, анализ данных, искусственный интеллект и кибербезопасность</p>
+        </div>
+        <div class="card">
+            <h3>🔬 Инженерная школа</h3>
+            <p>Современные инженерные направления и технические специальности</p>
+        </div>
+        <div class="card">
+            <h3>🌱 Естественные науки</h3>
+            <p>Биология, химия, экология и науки о Земле</p>
+        </div>
+        <div class="card">
+            <h3>💼 Бизнес и экономика</h3>
+            <p>Экономика, менеджмент и международный бизнес</p>
+        </div>
+    </div>
+</section>
+
+<div class="card mt-4">
+    <div class="text-center">
+        <h2>Присоединяйтесь к нам!</h2>
+        <p>Станьте частью нашего университетского сообщества и откройте новые возможности для роста и развития.</p>
+        {% if not user.is_authenticated %}
+            <a href="/register/" class="btn">Начать обучение</a>
+        {% else %}
+            <a href="/courses/" class="btn">Изучить курсы</a>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

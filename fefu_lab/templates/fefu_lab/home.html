@@ -1,38 +1,117 @@
-{% extends "fefu_lab/base.html" %}
+{% extends 'fefu_lab/base.html' %}
 
-{% block title %}Главная страница{% endblock %}
-{% block heading %}Добро пожаловать в FEFU Lab!{% endblock %}
+{% block title %}Главная страница - FEFU University{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div style="text-align: center;">
-        <i class="fas fa-rocket" style="font-size: 4rem; color: #667eea; margin-bottom: 20px;"></i>
-        <h2 style="color: #4a5568; margin-bottom: 15px;">Это проектик по вебу для Илюшечки</h2>
-        <p style="color: #718096; font-size: 1.1rem; line-height: 1.6;">
-            Здесь вы можете узнать информацию о студентах, курсах, оставить обратную связь 
-            или зарегистрироваться в системе. Используйте навигационное меню для перехода 
-            между разделами.
-        </p>
-    </div>
-    
-    <div class="info-grid" style="margin-top: 40px;">
-        <div class="info-item">
-            <i class="fas fa-users" style="font-size: 2rem; margin-bottom: 15px;"></i>
-            <h3>Студенты</h3>
-            <p>Просмотр профилей студентов и их достижений</p>
-        </div>
-        
-        <div class="info-item">
-            <i class="fas fa-book" style="font-size: 2rem; margin-bottom: 15px;"></i>
-            <h3>Курсы</h3>
-            <p>Информация об учебных курсах и программах</p>
-        </div>
-        
-        <div class="info-item">
-            <i class="fas fa-comments" style="font-size: 2rem; margin-bottom: 15px;"></i>
-            <h3>Обратная связь</h3>
-            <p>Свяжитесь с нами для вопросов и предложений</p>
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <h1>Добро пожаловать в FEFU Lab</h1>
+        <p>Современная образовательная платформа для студентов и преподавателей Дальневосточного федерального университета</p>
+        <div class="hero-buttons">
+            {% if not user.is_authenticated %}
+                <a href="/register/" class="btn">Начать обучение</a>
+                <a href="/about/" class="btn btn-secondary">Узнать больше</a>
+            {% else %}
+                <a href="/dashboard/student/" class="btn">Мой кабинет</a>
+                <a href="/courses/" class="btn btn-secondary">Все курсы</a>
+            {% endif %}
         </div>
     </div>
-</div>
+</section>
+
+<!-- Statistics -->
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-number">{{ total_students }}+</span>
+        <span class="stat-label">Активных студентов</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">{{ total_courses }}+</span>
+        <span class="stat-label">Доступных курсов</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">50+</span>
+        <span class="stat-label">Преподавателей</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">99%</span>
+        <span class="stat-label">Успеваемости</span>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="dashboard-section">
+    <h2 class="section-title">Почему выбирают нас</h2>
+    <div class="grid grid-3">
+        <div class="card">
+            <h3>🎯 Качественное образование</h3>
+            <p>Современные программы обучения и опытные преподаватели с международным опытом</p>
+        </div>
+        <div class="card">
+            <h3>🔐 Кибербезопасность</h3>
+            <p>Специализация в области защиты информации и сетевых технологий</p>
+        </div>
+        <div class="card">
+            <h3>💼 Карьера</h3>
+            <p>Партнерства с ведущими IT-компаниями и помощь в трудоустройстве</p>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Courses -->
+{% if recent_courses %}
+<section class="dashboard-section">
+    <h2 class="section-title">Новые курсы</h2>
+    <div class="grid grid-3">
+        {% for course in recent_courses %}
+        <div class="course-card">
+            <h3 class="course-title">{{ course.title }}</h3>
+            <div class="course-meta">
+                <p><strong>Преподаватель:</strong> 
+                    {% if course.instructor %}
+                        {{ course.instructor.full_name }}
+                    {% else %}
+                        Не назначен
+                    {% endif %}
+                </p>
+                <p><strong>Продолжительность:</strong> {{ course.duration }} часов</p>
+                <p><strong>Уровень:</strong> {{ course.get_level_display }}</p>
+            </div>
+            <a href="/course/{{ course.slug }}/" class="btn">Подробнее</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Quick Actions -->
+<section class="dashboard-section">
+    <h2 class="section-title">Быстрый доступ</h2>
+    <div class="grid grid-4">
+        <a href="/courses/" class="card text-center">
+            <h3>📚 Курсы</h3>
+            <p>Выбрать курс для обучения</p>
+        </a>
+        <a href="/students/" class="card text-center">
+            <h3>👥 Студенты</h3>
+            <p>Посмотреть список студентов</p>
+        </a>
+        <a href="/feedback/" class="card text-center">
+            <h3>💬 Обратная связь</h3>
+            <p>Оставьте ваше сообщение</p>
+        </a>
+        {% if not user.is_authenticated %}
+        <a href="/register/" class="card text-center">
+            <h3>🚀 Регистрация</h3>
+            <p>Стать студентом</p>
+        </a>
+        {% else %}
+        <a href="/profile/" class="card text-center">
+            <h3>👤 Профиль</h3>
+            <p>Редактировать данные</p>
+        </a>
+        {% endif %}
+    </div>
+</section>
 {% endblock %}

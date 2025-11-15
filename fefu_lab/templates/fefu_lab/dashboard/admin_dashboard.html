@@ -1,0 +1,89 @@
+{% extends "fefu_lab/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ heading }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h2 style="color: #4a5568; margin: 0;">
+            <i class="fas fa-cogs"></i> Панель администратора
+        </h2>
+        <span style="background: #805ad5; color: white; padding: 8px 16px; border-radius: 20px; font-size: 14px;">
+            Администратор
+        </span>
+    </div>
+
+    <div class="info-grid" style="margin-bottom: 30px;">
+        <div class="info-item">
+            <i class="fas fa-user-graduate" style="font-size: 2rem; margin-bottom: 10px;"></i>
+            <h3>Студентов</h3>
+            <p style="font-size: 2rem; margin: 10px 0; color: #667eea;">{{ total_students }}</p>
+        </div>
+        <div class="info-item">
+            <i class="fas fa-chalkboard-teacher" style="font-size: 2rem; margin-bottom: 10px;"></i>
+            <h3>Преподавателей</h3>
+            <p style="font-size: 2rem; margin: 10px 0; color: #667eea;">{{ total_teachers }}</p>
+        </div>
+        <div class="info-item">
+            <i class="fas fa-book" style="font-size: 2rem; margin-bottom: 10px;"></i>
+            <h3>Курсов</h3>
+            <p style="font-size: 2rem; margin: 10px 0; color: #667eea;">{{ total_courses }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="color: #4a5568; margin-bottom: 20px;">
+        <i class="fas fa-tachometer-alt"></i> Быстрый доступ
+    </h3>
+    
+    <div class="info-grid">
+        <div class="info-item">
+            <h4><i class="fas fa-users"></i> Управление пользователями</h4>
+            <p>Добавление, редактирование и удаление пользователей системы</p>
+            <a href="/admin/auth/user/" class="btn" style="margin-top: 10px;">
+                <i class="fas fa-external-link-alt"></i> Перейти
+            </a>
+        </div>
+        <div class="info-item">
+            <h4><i class="fas fa-book"></i> Управление курсами</h4>
+            <p>Создание и редактирование курсов, назначение преподавателей</p>
+            <a href="/admin/fefu_lab/course/" class="btn" style="margin-top: 10px;">
+                <i class="fas fa-external-link-alt"></i> Перейти
+            </a>
+        </div>
+        <div class="info-item">
+            <h4><i class="fas fa-chart-bar"></i> Статистика</h4>
+            <p>Просмотр статистики по студентам, курсам и успеваемости</p>
+            <a href="/admin/" class="btn" style="margin-top: 10px;">
+                <i class="fas fa-external-link-alt"></i> Перейти
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="color: #4a5568; margin-bottom: 20px;">
+        <i class="fas fa-tools"></i> Администрирование
+    </h3>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <a href="/admin/auth/user/" class="btn" style="justify-content: center;">
+            <i class="fas fa-users"></i> Пользователи
+        </a>
+        <a href="/admin/fefu_lab/student/" class="btn" style="justify-content: center;">
+            <i class="fas fa-user-graduate"></i> Студенты
+        </a>
+        <a href="/admin/fefu_lab/instructor/" class="btn" style="justify-content: center;">
+            <i class="fas fa-chalkboard-teacher"></i> Преподаватели
+        </a>
+        <a href="/admin/fefu_lab/course/" class="btn" style="justify-content: center;">
+            <i class="fas fa-book"></i> Курсы
+        </a>
+        <a href="/admin/fefu_lab/enrollment/" class="btn" style="justify-content: center;">
+            <i class="fas fa-clipboard-list"></i> Записи
+        </a>
+    </div>
+</div>
+{% endblock %}

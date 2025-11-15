@@ -1,0 +1,92 @@
+{% extends 'fefu_lab/base.html' %}
+
+{% block title %}Личный кабинет студента - FEFU University{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Личный кабинет студента</h1>
+    <p class="page-subtitle">Добро пожаловать, {{ student.full_name }}!</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-number">{{ enrolled_courses.count }}</span>
+        <span class="stat-label">Активных курсов</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">87%</span>
+        <span class="stat-label">Успеваемость</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">156</span>
+        <span class="stat-label">Часов обучения</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">12</span>
+        <span class="stat-label">Выполнено заданий</span>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <!-- Мои курсы -->
+    <div class="card">
+        <h2 class="section-title">📚 Мои курсы</h2>
+        {% if enrolled_courses %}
+            <div class="course-list">
+                {% for enrollment in enrolled_courses %}
+                <div class="course-card" style="margin-bottom: 1rem;">
+                    <h3>{{ enrollment.course.title }}</h3>
+                    <p style="color: #6b7280; margin-bottom: 1rem;">{{ enrollment.course.description|truncatewords:20 }}</p>
+                    <div style="display: flex; justify-content: between; align-items: center;">
+                        <span class="status-badge {% if enrollment.status == 'ACTIVE' %}status-active{% elif enrollment.status == 'COMPLETED' %}status-completed{% else %}status-cancelled{% endif %}">
+                            {{ enrollment.get_status_display }}
+                        </span>
+                        <div>
+                            <a href="/course/{{ enrollment.course.slug }}/" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.9rem;">Перейти</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center" style="color: #6b7280; padding: 2rem;">
+                <p>🎯 Вы еще не записаны на курсы</p>
+                <a href="/courses/" class="btn">Посмотреть курсы</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Быстрые действия -->
+    <div class="card">
+        <h2 class="section-title">⚡ Быстрые действия</h2>
+        <div style="display: grid; gap: 1rem;">
+            <a href="/courses/" class="btn btn-secondary" style="text-align: left; display: flex; align-items: center; gap: 1rem;">
+                <span>📖</span>
+                <span>Все курсы</span>
+            </a>
+            <a href="/profile/" class="btn btn-secondary" style="text-align: left; display: flex; align-items: center; gap: 1rem;">
+                <span>👤</span>
+                <span>Редактировать профиль</span>
+            </a>
+            <a href="/feedback/" class="btn btn-secondary" style="text-align: left; display: flex; align-items: center; gap: 1rem;">
+                <span>💬</span>
+                <span>Обратная связь</span>
+            </a>
+        </div>
+
+        <!-- Прогресс обучения -->
+        <div style="margin-top: 2rem;">
+            <h3>📊 Прогресс обучения</h3>
+            <div style="background: #f3f4f6; border-radius: 8px; padding: 1rem; margin-top: 1rem;">
+                <div style="display: flex; justify-content: between; margin-bottom: 0.5rem;">
+                    <span>Общий прогресс</span>
+                    <span>65%</span>
+                </div>
+                <div style="background: #e5e7eb; border-radius: 4px; height: 8px;">
+                    <div style="background: #10b981; height: 100%; width: 65%; border-radius: 4px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
